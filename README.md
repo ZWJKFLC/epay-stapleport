@@ -44,6 +44,10 @@
 
 ## 兼容性和开发
 
+在 PHP 8.3.27 隔离环境以 v0.1.0 复测了 [ljdzxx/Epay 4d58c61](https://github.com/ljdzxx/Epay/tree/4d58c61b2fff372b832a12b0a99b471288d6531e) 和 [Henryov/Epay c0f6c69](https://github.com/Henryov/Epay/tree/c0f6c69a42a437457a5c4c5e0cb95e48763b1dcb) 的插件入口、支付处理和定时任务，每版各 128 项通过。使用 SQLite 和模拟 Collect 响应，未加载整站、实发商户通知或逐分支转账。夹具省略了宿主可选字段及 txprotect.php，会产生非致命警告。ljdzxx 的 docker-compose.php-only.yml 将项目根目录挂到 /opt/epay，插件应装在宿主机对应目录内。
+
+先检查宿主来源和依赖完整性，尤其留意 [Henryov 发布的 Composer 自动加载修复](https://github.com/Henryov/Epay/commit/780103c8243768d0a9160ecc8612f3596368608f)。组件测试无法证明任意分支整站安全。
+
 用 [Yufeifeio/Epay 的 da13e4f 版本](https://github.com/Yufeifeio/Epay/tree/da13e4fc583072f3d01d29e219d8ce151aa0ed74) 和另一公开旧版的宿主组件做过隔离测试。覆盖插件注册、配置、支付跳转、测试隔离、模拟正式通知及重复查询。不同分支可能有接口差异。
 
 在 PHP 8.3、MariaDB 10.11 和移动版 Chromium 下，使用宿主路由组件完成一笔 6.66 CNY → 1.00 USDSP 实付。实际测试的是 SP 测试链。正式链仅只读检查，正式记账和并发用模拟到账测试。
