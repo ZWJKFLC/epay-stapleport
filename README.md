@@ -63,3 +63,5 @@ npm run build
 以上为离线逻辑测试和前端构建，不发送交易。提交前核对生成的 `plugins/stapleport/checkout.html`。前端基于 [Collect Checkout](https://github.com/ZWJKFLC/collect-checkout)，验款逻辑沿用 [Collect 的 PHP 集成](https://collect.stapleport.com/developers/guides/integrations/)。依赖许可见插件目录 THIRD_PARTY.txt。
 
 欢迎在 Issues 提供宿主版本、PHP 版本、复现步骤和脱敏错误。请勿附钱包密钥、商户密钥、监控密钥或真实订单信息。
+
+安装或测试付款遇到问题？在 [Discord 客服频道](https://discord.gg/R2mCNM9GgT) 使用 `/ask` 提问。请勿公开密钥、付款链接或客户信息。
