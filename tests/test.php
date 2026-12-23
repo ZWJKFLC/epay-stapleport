@@ -61,4 +61,5 @@ foreach (['id'=>'','kind'=>'other','chain_id'=>56,'channel'=>'other','treasury'=
     'expect_amount'=>'1000000000000000001','received_base'=>'-1','expires_at'=>['ms'=>$now]] as $field=>$bad) {
     rejects(fn()=>$run([$field=>$bad]+$order));
 }
+require __DIR__.'/gateway.php';
 echo $count." checks passed\n";

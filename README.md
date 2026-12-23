@@ -15,10 +15,16 @@
 | 输入地址领测试币、免钱包试付 | 支持 | 关闭 |
 | 易支付记账及商户成功通知 | 永远不触发 | 验款通过后交给易支付 |
 
+## 升级到 0.1.1
+
+备份订单库和插件目录，覆盖整个插件目录并清除页面缓存。无需手工迁移表。请保留原通道和监控任务直到旧单处理完毕。更改钱包、币种或网络后，旧单停止展示付款地址。已经支付的订单仍按开单时的配置核对。订单金额、订单所属通道或商户信息变化时，需人工核对。
+
+付款前服务端重新读取宿主订单并核对到账。只要观察到部分到账，即使后续查询回零，也不会重新展示付款地址。验款不可用时请先核对原交易，勿重复付款。
+
 ## 安装与试付
 
 1. 确认 64 位 PHP 8.1+、cURL、JSON、PDO MySQL 和 MySQL/MariaDB 单写库可用，站点根路径启用 HTTPS 和易支付的 `/pay/` 路由重写。PHP 与数据库使用同一时区并校时。首次建表需要 CREATE 权限，运行依赖 InnoDB 及同一数据库连接上的 GET_LOCK。先备份，在隔离环境验证宿主版本和安全性。
-2. 在 Releases 选 `epay-stapleport-v0.1.0.zip`，核对发布页的 SHA-256。解压到站点根目录，确认有 `plugins/stapleport/stapleport_plugin.php`。保留同目录全部文件。禁用对收银台 HTML 的自动改写、合并和缓存。
+2. 在 Releases 选 `epay-stapleport-v0.1.1.zip`，核对发布页的 SHA-256。解压到站点根目录，确认有 `plugins/stapleport/stapleport_plugin.php`。保留同目录全部文件。禁用对收银台 HTML 的自动改写、合并和缓存。
 3. 后台刷新支付插件列表。添加或启用支付方式，英文标识须为小写 `usdt`。测试站建议显示名为「USDSP 测试」，避免与真实 USDT 混淆。
 4. 新建**普通代收**通道，选择 Stapleport Collect。收款钱包地址填本站控制的完整 `0x` 地址，逐字符核对。保留测试网络，原订单默认人民币。按站点要求设置费率、分配测试商户并启用。不要填写私钥、助记词或 `[appid]` 变量。
 5. 用测试商户提交一笔小额普通订单，支付方式选 `usdt`。在 30 分钟内打开收银台。点「免钱包支付测试币」，浏览器生成一次性钱包，领取免费 USDSP 并发起公开测试交易。需金额小于 100 USDSP，水龙头有配额且需预留 Gas。也可填自己的测试地址领币，用钱包切换网络并付款。
@@ -60,7 +66,7 @@ npm test
 npm run build
 ```
 
-以上为离线逻辑测试和前端构建，不发送交易。提交前核对生成的 `plugins/stapleport/checkout.html`。前端基于 [Collect Checkout](https://github.com/ZWJKFLC/collect-checkout)，验款逻辑沿用 [Collect 的 PHP 集成](https://collect.stapleport.com/developers/guides/integrations/)。依赖许可见插件目录 THIRD_PARTY.txt。
+PHP 测试需要 pdo_sqlite。以上为离线逻辑测试和前端构建，不发送交易。提交前核对生成的 `plugins/stapleport/checkout.html`。前端基于 [Collect Checkout](https://github.com/ZWJKFLC/collect-checkout)，验款逻辑沿用 [Collect 的 PHP 集成](https://collect.stapleport.com/developers/guides/integrations/)。依赖许可见插件目录 THIRD_PARTY.txt。
 
 欢迎在 Issues 提供宿主版本、PHP 版本、复现步骤和脱敏错误。请勿附钱包密钥、商户密钥、监控密钥或真实订单信息。
 
