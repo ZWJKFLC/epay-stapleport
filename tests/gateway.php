@@ -100,3 +100,23 @@ foreach (['101','102'] as $trade) {
     check(Gateway::poll($trade)['state'] === 'paid' && $settled === 1);
     check(Gateway::receipt($trade)['api_trade_no'] === 'sp_order123' && $channel === ['plugin'=>'other']);
 }
+$DB->exec("UPDATE pre_stapleport SET state='settling',checked=0 WHERE trade_no='102'");
+$DB->exec("UPDATE pre_order SET api_trade_no='foreign' WHERE trade_no='102'");
+rejects(fn()=>Gateway::poll('102'));
+ob_start();
+Gateway::scan(1);
+check(ob_get_clean()==='Collect checked 1, errors 1');
+check($DB->getColumn("SELECT state FROM pre_stapleport WHERE trade_no='102'")==='settling');
+$DB->exec("UPDATE pre_order SET api_trade_no=NULL,status=0 WHERE trade_no='102'");
+rejects(fn()=>Gateway::poll('102'));
+check($settled===1);
+$DB->exec("UPDATE pre_order SET api_trade_no='sp_order123',status=1 WHERE trade_no='102'");
+$DB->exec("UPDATE pre_stapleport SET checked=0 WHERE trade_no='102'");
+ob_start();
+Gateway::scan(1);
+check(ob_get_clean()==='Collect checked 1, errors 0');
+check($DB->getColumn("SELECT state FROM pre_stapleport WHERE trade_no='102'")==='paid');
+check(Gateway::poll('102')['state']==='paid' && $settled===1);
+$DB->exec("UPDATE pre_stapleport SET state='settling' WHERE trade_no='101'");
+rejects(fn()=>Gateway::poll('101'));
+check($settled===1);

@@ -146,10 +146,14 @@ final class Gateway
                 VALUES (:trade,:cid,:binding,:data,:state,0)', [':trade'=>$trade,':cid'=>$order['channel'],
                 ':binding'=>$binding,':data'=>json_encode($payload, JSON_THROW_ON_ERROR),':state'=>$state]) === 1);
         }
-        if ($state === 'paid') {
+        if (in_array($state, ['settling','paid'], true)) {
             self::receipt($trade);
+            if ($state === 'settling') {
+                $state = 'paid';
+                self::save($trade, $state, $payload);
+            }
         } else {
-            self::ensure((string)$order['status'] === '0' && empty($order['api_trade_no']) && $state !== 'settling');
+            self::ensure((string)$order['status'] === '0' && empty($order['api_trade_no']));
         }
         if ($state === 'new') {
             self::ensure($cron === null && strtotime($order['addtime']) >= time()-1800);
@@ -196,7 +200,7 @@ final class Gateway
         global $DB;
         self::table();
         $rows = $DB->getAll("SELECT trade_no FROM pre_stapleport WHERE channel_id=:cid
-            AND state IN ('pending','confirming') AND checked<=:due ORDER BY checked ASC LIMIT 30",
+            AND state IN ('pending','confirming','settling') AND checked<=:due ORDER BY checked ASC LIMIT 30",
             [':cid'=>$channel,':due'=>time()-3]);
         $errors = 0;
         foreach ($rows as $row) {
@@ -205,7 +209,7 @@ final class Gateway
             } catch (Throwable $e) {
                 $errors++;
                 $DB->exec("UPDATE pre_stapleport SET checked=:now WHERE trade_no=:trade AND channel_id=:cid
-                    AND state IN ('pending','confirming') AND checked<=:due",
+                    AND state IN ('pending','confirming','settling') AND checked<=:due",
                     [':now'=>time(),':trade'=>$row['trade_no'],':cid'=>$channel,':due'=>time()-3]);
             }
         }
