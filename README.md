@@ -74,4 +74,4 @@ PHP 测试需要 pdo_sqlite。以上为离线逻辑测试和前端构建，不�
 
 欢迎在 Issues 提供宿主版本、PHP 版本、复现步骤和脱敏错误。请勿附钱包密钥、商户密钥、监控密钥或真实订单信息。
 
-安装或测试付款遇到问题？在 [Discord 客服频道](https://discord.gg/R2mCNM9GgT) 使用 `/ask` 提问。请勿公开密钥、付款链接或客户信息。
+安装或测试付款遇到问题？请[发邮件至 agent@stapleport.com](mailto:agent@stapleport.com)。也可在 [Discord 客服频道](https://discord.gg/R2mCNM9GgT) 使用 `/ask` 提问。请勿发送密钥、助记词、付款链接或客户信息。
